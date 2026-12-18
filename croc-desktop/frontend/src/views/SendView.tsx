@@ -41,6 +41,13 @@ export default function SendView({
     zstdBest: true,
     pipeline: false,
   });
+  // compression engine for this transfer; starts from the saved Settings choice
+  const [engine, setEngine] = useState("desktop");
+  useEffect(() => {
+    Backend.GetSettings()
+      .then((s) => s.compressEngine && setEngine(s.compressEngine))
+      .catch(() => {});
+  }, []);
   // automatic mode picks the techniques from the files; any hand choice ends it
   const [auto, setAuto] = useState(true);
   const [analysed, setAnalysed] = useState<{
@@ -119,7 +126,10 @@ export default function SendView({
       transfer.reset(); // a stale state from the last transfer must not look like an early event
       process.clear();
       const code = await startRecovering(
-        () => (mode === "files" ? Backend.StartSendWith(paths, tech) : Backend.StartSendText(text)),
+        () =>
+          mode === "files"
+            ? Backend.StartSendEngine(paths, tech, engine)
+            : Backend.StartSendText(text),
         () => Backend.CancelTransfer(),
         () => Backend.IsTransferRunning(),
         { canRecover: leftover }
@@ -257,6 +267,8 @@ export default function SendView({
       {mode === "files" && (
         <TechniquePicker
           value={tech}
+          engine={engine}
+          onEngineChange={setEngine}
           onChange={changeTech}
           auto={auto}
           onAutoChange={setAuto}

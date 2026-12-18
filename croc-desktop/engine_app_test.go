@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/schollz/croc/v11/src/croc"
 )
 
 func TestEngineAdaptMapping(t *testing.T) {
@@ -118,6 +120,48 @@ func TestRealTransferEnginesMismatched(t *testing.T) {
 		got, err := os.ReadFile(filepath.Join(out, "payload.txt"))
 		if err != nil || string(got) != string(content) {
 			t.Fatalf("sender %q receiver %q: file differs (err %v)", c[0], c[1], err)
+		}
+	}
+}
+
+// The engine picked in the Send tab decides, and the receiver needs no setting:
+// it takes part in whatever Croc-Adapt mode the sender offers.
+func TestSendEngineChosenPerTransfer(t *testing.T) {
+	content := []byte(strings.Repeat("per-transfer engine choice. ", 50000))
+	src := filepath.Join(t.TempDir(), "payload.txt")
+	if err := os.WriteFile(src, content, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		settings, pick string
+		wantAdapt      bool
+	}{
+		{"", "adapt-v2", true},         // Send tab picks Croc-Adapt, Settings left at default
+		{"", "adapt-v1", true},
+		{"adapt-v2", "desktop", false}, // the Send tab choice beats the saved Settings
+		{"adapt-v2", "", true},         // no pick in the Send tab: Settings apply
+		{"", "", false},
+	} {
+		sender, sl := newTestApp()
+		receiver, rl := newTestApp() // receiver left at defaults
+		sender.settings.CompressEngine = c.settings
+		rl.onAccept = func() { receiver.RespondAccept(true) }
+		code, err := sender.StartSendEngine([]string{src}, croc.DefaultTechnique(), c.pick)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := t.TempDir()
+		if err := receiver.StartReceive(code, out); err != nil {
+			t.Fatal(err)
+		}
+		waitDone(t, rl, "receive")
+		waitDone(t, sl, "send")
+		got, err := os.ReadFile(filepath.Join(out, "payload.txt"))
+		if err != nil || string(got) != string(content) {
+			t.Fatalf("%+v: file differs (err %v)", c, err)
+		}
+		if used := len(sender.tm.client.AdaptCodecMix()) > 0; used != c.wantAdapt {
+			t.Errorf("%+v: Croc-Adapt used = %v", c, used)
 		}
 	}
 }

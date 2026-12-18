@@ -42,9 +42,11 @@ Luu y: Windows co the hoi tuong lua (Firewall) lan dau - hay cho phep mang rieng
 Linux/macOS chua duoc kiem tra.
 
 
-7) Ban co Croc-Adapt:  croc-desktop-adapt.exe  (phien ban 0.11.1-adapt, cung cach dung nhu tren)
-   Vao Cai dat -> Truyen file -> "Engine nen" de chon Croc-Adapt v1, v2 hoac v2 + gop thu muc.
-   Croc-Adapt chi hoat dong khi CA may gui va may nhan deu chon (va deu dung ban nay);
-   neu khong, file van den dung nhung khong dung engine nay.
+7) Ban co Croc-Adapt:  croc-desktop-adapt.exe  (phien ban 0.11.2-adapt, cung cach dung nhu tren)
+   Tab "Gui" -> "Ky thuat dung cho lan truyen nay" -> hang "Engine nen": chon Thich ung cua UI,
+   Croc-Adapt v1, Croc-Adapt v2 hoac v2 + gop thu muc (gop thu muc nhieu file nho thanh mot goi).
+   Chi MAY GUI can chon; may nhan chi can mo ban nay, khong phai cai dat gi
+   (ban croc-desktop.exe cu o may nhan se khong dung duoc Croc-Adapt, file van den dung).
+   Muon dat engine mac dinh: Cai dat -> Truyen file -> "Engine nen".
    Tab "Benchmark" -> "Kich ban duong truyen": so sanh croc goc, nen cua UI va Croc-Adapt
    tren cac duong truyen gia lap (LAN, 100/50/10/1 Mbps, RTT 40/100 ms, toc do bien dong).

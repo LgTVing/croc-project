@@ -2240,3 +2240,7 @@ input[type="checkbox"] {
 .data-table tr.row-best td:first-child {
   box-shadow: inset 3px 0 0 var(--color-accent);
 }
+
+.tseg-engine {
+  margin-top: var(--space-sm);
+}

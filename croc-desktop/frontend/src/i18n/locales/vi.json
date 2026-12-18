@@ -647,5 +647,7 @@
   "scn.variant.adapt-v2": "Croc-Adapt v2",
   "scn.variant.adapt-v2-bundle": "Croc-Adapt v2 + gộp thư mục",
   "settings.engine": "Engine nén",
-  "settings.engineHint": "Croc-Adapt chỉ hoạt động khi cả người gửi và người nhận đều chọn; nếu không, việc truyền vẫn thành công nhưng không dùng engine này. “Gộp thư mục” gửi thư mục nhiều file nhỏ thành một gói."
+  "settings.engineHint": "Croc-Adapt chỉ hoạt động khi cả người gửi và người nhận đều chọn; nếu không, việc truyền vẫn thành công nhưng không dùng engine này. “Gộp thư mục” gửi thư mục nhiều file nhỏ thành một gói.",
+  "tech.engine": "Engine nén",
+  "tech.engine.adaptNote": "Croc-Adapt tự chọn codec cho từng chunk nên các công tắc kỹ thuật bên dưới không áp dụng cho lần truyền này. Bên nhận không cần cài đặt gì."
 }

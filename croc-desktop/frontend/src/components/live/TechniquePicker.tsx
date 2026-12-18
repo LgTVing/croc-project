@@ -42,6 +42,8 @@ function TechIcon({ name }: { name: string }) {
   );
 }
 
+const ENGINES = ["desktop", "adapt-v1", "adapt-v2", "adapt-v2-bundle"];
+
 const same = (a: Technique, b: Technique) => TECHNIQUE_KEYS.every((k) => a[k] === b[k]);
 
 /**
@@ -54,6 +56,8 @@ export default function TechniquePicker({
   onChange,
   auto,
   onAutoChange,
+  engine = "desktop",
+  onEngineChange,
   advice,
   analyzing = false,
 }: {
@@ -62,6 +66,9 @@ export default function TechniquePicker({
   onChange: (t: Technique) => void;
   auto: boolean;
   onAutoChange: (on: boolean) => void;
+  /** compression engine: "desktop" or one of the Croc-Adapt variants */
+  engine?: string;
+  onEngineChange?: (id: string) => void;
   advice: TechniqueAdvice | null;
   analyzing?: boolean;
 }) {
@@ -148,6 +155,24 @@ export default function TechniquePicker({
           </button>
         ))}
       </div>
+      {onEngineChange && (
+        <>
+          <div className="tseg tseg-engine" role="group" aria-label={t("tech.engine")}>
+            {ENGINES.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={engine === id ? "tseg-btn tseg-on" : "tseg-btn"}
+                aria-pressed={engine === id}
+                onClick={() => onEngineChange(id)}
+              >
+                {t(`scn.variant.${id}`)}
+              </button>
+            ))}
+          </div>
+          {engine !== "desktop" && <p className="hint">{t("tech.engine.adaptNote")}</p>}
+        </>
+      )}
       {auto && (
         <div className="treadout" aria-live="polite">
           {analyzing ? (

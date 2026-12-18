@@ -458,6 +458,15 @@ export function StartSendText(text: string): $CancellablePromise<string> {
 }
 
 /**
+ * StartSendEngine is StartSendWith with the compression engine chosen for this
+ * transfer: "desktop", "adapt-v1", "adapt-v2" or "adapt-v2-bundle"; empty uses
+ * the engine from Settings. Croc-Adapt needs nothing on the receiving side.
+ */
+export function StartSendEngine(paths: string[], tech: croc$0.Technique, engine: string): $CancellablePromise<string> {
+    return $Call.ByID(4215806751, paths, tech, engine);
+}
+
+/**
  * StartSendWith is StartSend with the compression techniques chosen for this
  * transfer; the choice is remembered for the next one.
  */

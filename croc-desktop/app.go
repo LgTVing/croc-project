@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/schollz/croc/v11/src/adapt"
 	"github.com/schollz/croc/v11/src/croc"
 	"github.com/schollz/croc/v11/src/utils"
 	"github.com/skip2/go-qrcode"
@@ -134,12 +135,19 @@ func (a *App) StartSend(paths []string) (string, error) {
 	if len(paths) == 0 {
 		return "", fmt.Errorf("no files selected")
 	}
-	return a.startSend(paths, "", nil, nil)
+	return a.startSend(paths, "", nil, nil, "")
 }
 
 // StartSendWith is StartSend with the compression techniques chosen for this
 // transfer; the choice is remembered for the next one.
 func (a *App) StartSendWith(paths []string, tech croc.Technique) (string, error) {
+	return a.StartSendEngine(paths, tech, "")
+}
+
+// StartSendEngine is StartSendWith with the compression engine chosen for this
+// transfer: "desktop", "adapt-v1", "adapt-v2" or "adapt-v2-bundle"; empty uses
+// the engine from Settings. Croc-Adapt needs nothing on the receiving side.
+func (a *App) StartSendEngine(paths []string, tech croc.Technique, engine string) (string, error) {
 	if len(paths) == 0 {
 		return "", fmt.Errorf("no files selected")
 	}
@@ -153,7 +161,7 @@ func (a *App) StartSendWith(paths []string, tech croc.Technique) (string, error)
 		sendPaths = staged
 		cleanup = stageCleanup
 	}
-	code, err := a.startSend(sendPaths, "", cleanup, &tech)
+	code, err := a.startSend(sendPaths, "", cleanup, &tech, engine)
 	if err == nil { // remember only a choice that actually started a transfer
 		saved := tech
 		saved.Repack = false // keep repack default OFF for subsequent sends
@@ -187,7 +195,7 @@ func (a *App) StartSendText(text string) (string, error) {
 		return "", err
 	}
 	cleanup := func() { _ = os.Remove(f.Name()) }
-	code, err := a.startSend([]string{f.Name()}, text, cleanup, nil)
+	code, err := a.startSend([]string{f.Name()}, text, cleanup, nil, "")
 	if err != nil {
 		cleanup()
 	}
@@ -203,7 +211,7 @@ func (a *App) relayPreflight() error {
 	return checkRelayReachable(addr)
 }
 
-func (a *App) startSend(paths []string, sendText string, cleanup func(), tech *croc.Technique) (string, error) {
+func (a *App) startSend(paths []string, sendText string, cleanup func(), tech *croc.Technique, engine string) (string, error) {
 	started := false
 	defer func() {
 		if !started && cleanup != nil {
@@ -220,7 +228,17 @@ func (a *App) startSend(paths []string, sendText string, cleanup func(), tech *c
 	a.settingsMu.Lock()
 	opts := buildCrocOptions(a.settings, true)
 	ctx = withProxySettings(ctx, a.settings)
-	bundle := engineBundles(a.settings.CompressEngine) && !a.settings.NoCompress
+	if engine == "" {
+		engine = a.settings.CompressEngine
+	} else if cfg := engineAdapt(engine); cfg != nil {
+		opts.Adapt = cfg
+	} else {
+		opts.Adapt = adaptConfigFor(adapt.ModeOff) // an explicit non-Adapt choice
+	}
+	if a.settings.NoCompress {
+		opts.Adapt = nil
+	}
+	bundle := engineBundles(engine) && !a.settings.NoCompress
 	a.settingsMu.Unlock()
 	a.applyMonitorOptions(&opts)
 	if tech != nil {
@@ -337,6 +355,7 @@ func (a *App) StartReceive(code string, outDir string) error {
 	}
 	a.settingsMu.Lock()
 	opts := buildCrocOptions(a.settings, false)
+	opts.AdaptAccept = true
 	ctx = withProxySettings(ctx, a.settings)
 	a.settingsMu.Unlock()
 	a.applyMonitorOptions(&opts)

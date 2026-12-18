@@ -129,6 +129,10 @@ type Options struct {
 	// Adapt selects the Croc-Adapt engine for this transfer. Nil falls back to
 	// the CROC_ADAPT* environment variables (off when unset).
 	Adapt *adapt.Config
+	// AdaptAccept (receiver) takes part in whichever Croc-Adapt mode the sender
+	// offers, whatever this side configured: decoding needs no setup, so the
+	// sender's choice alone decides.
+	AdaptAccept bool
 	// BundleFolders sends a folder of many small files as one archive. It only
 	// takes effect together with Adapt mode v2 (see GetFilesInfoBundled).
 	// Monitor records per-connection counters, recent chunks, protocol
@@ -2722,6 +2726,13 @@ func (c *Client) processSenderInfo(senderInfo SenderInfo) (done bool, err error)
 	c.peerPerFileCompression = supportsFeature(senderInfo.Features, perFileCompressionFeature)
 	negotiatedAdapt := adapt.ModeOff
 	if !c.Options.NoCompress {
+		if c.Options.AdaptAccept {
+			if supportsFeature(senderInfo.Features, adapt.FeatureV2) {
+				c.adaptCfg.Mode = adapt.ModeV2
+			} else if supportsFeature(senderInfo.Features, adapt.FeatureV1) {
+				c.adaptCfg.Mode = adapt.ModeV1
+			}
+		}
 		if c.adaptCfg.Mode == adapt.ModeV2 && supportsFeature(senderInfo.Features, adapt.FeatureV2) {
 			negotiatedAdapt = adapt.ModeV2
 		} else if c.adaptCfg.Mode == adapt.ModeV1 && supportsFeature(senderInfo.Features, adapt.FeatureV1) {

@@ -41,6 +41,7 @@ type WailsApp = {
   GetScenarios(): Promise<ScenarioCatalog>;
   RunScenario(linkID: string, kind: string, sizeMB: number, variantIDs: string[]): Promise<void>;
   StartSendWith(paths: string[], tech: Technique): Promise<string>;
+  StartSendEngine(paths: string[], tech: Technique, engine: string): Promise<string>;
   GetTechniquePresets(): Promise<TechniquePreset[]>;
   AnalyzeForTechnique(paths: string[]): Promise<TechniqueAdvice>;
   GetLastTechnique(): Promise<Technique>;
@@ -271,6 +272,7 @@ if (typeof window !== "undefined" && new URLSearchParams(window.location.search)
     previewStub.ExportRunsJSON = () => Promise.resolve("Downloads/croc-runs-20261204-210000.json");
   }
   previewStub.StartSendWith = () => Promise.resolve("7-preview-code-demo");
+  previewStub.StartSendEngine = () => Promise.resolve("7-preview-code-demo");
   previewStub.GetLastTechnique = () =>
     Promise.resolve({
       adaptive: true,

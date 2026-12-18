@@ -647,5 +647,7 @@
   "scn.variant.adapt-v2": "Croc-Adapt v2",
   "scn.variant.adapt-v2-bundle": "Croc-Adapt v2 + folder bundling",
   "settings.engine": "Compression engine",
-  "settings.engineHint": "Croc-Adapt is used only when both the sender and the receiver choose it; otherwise the transfer still works with the other side's engine or no compression. “Folder bundling” sends a folder of many small files as one archive."
+  "settings.engineHint": "Croc-Adapt is used only when both the sender and the receiver choose it; otherwise the transfer still works with the other side's engine or no compression. “Folder bundling” sends a folder of many small files as one archive.",
+  "tech.engine": "Compression engine",
+  "tech.engine.adaptNote": "Croc-Adapt chooses a codec for every chunk by itself, so the technique switches below do not apply to this transfer. The receiver needs no setting."
 }
